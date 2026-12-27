@@ -11,8 +11,7 @@ Maintained by **Daniel G. Cosenza from FNX Labs**.
 - Architectures verified: `linux/amd64, linux/arm64` (native smoke tests + Dive efficiency gate).
 - Upstream status: refreshed base OS, dependencies, and supply-chain attestations.
 - Vulnerability gate: **0 fixable findings of any severity** in Trivy and Grype (SBOM scan) (16 upstream-unfixed).
-- Published multi-arch digest (Docker Hub + GHCR + GitLab): `dgcosenza/grafana@sha256:0ad6732fa6be58ef24291b8d2c9dbb9879b732b5c182fba6f98884dff6b70c46` (Cosign OIDC signed + SPDX/CycloneDX SBOM + SLSA L3 provenance).
-
+- Published multi-arch digest (Docker Hub + GHCR + GitLab): `dgcosenza/grafana@sha256:2b34a2702a0f770708d9de37736db0f363e0b626d7c4c9a88fb1442bde80b899` (Cosign OIDC signed + SPDX/CycloneDX SBOM + SLSA L3 provenance).
 ## [13.4.1] - 2026-12-27
 
 ### Initial Hardened Multi-Arch Release
