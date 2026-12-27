@@ -1,0 +1,25 @@
+services:
+  grafana:
+    image: dgcosenza/grafana:latest
+    container_name: grafana
+    restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,uid=10001,gid=10001,size=64m
+      - /var/log/grafana:rw,noexec,nosuid,uid=10001,gid=10001,size=64m
+    volumes:
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      TZ: UTC
+      GF_SECURITY_ADMIN_USER: admin
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+
+volumes:
+  grafana-data:
