@@ -62,9 +62,15 @@ A hardened, multi-arch, rootless **Debian 13 (`trixie-slim`)** container image o
 | Go | `1.27.5` |
 | Base OS | `Debian 13.8 (trixie-slim)` |
 | Architectures | `linux/amd64, linux/arm64` |
+| Compressed size (per arch) | `amd64: 283.9 MB, arm64: 268.5 MB` |
 | Last verified build (UTC) | `2026-12-27` |
+| Published multi-arch digest | `dgcosenza/grafana@sha256:0ad6732fa6be58ef24291b8d2c9dbb9879b732b5c182fba6f98884dff6b70c46` |
+| GHCR mirror | `ghcr.io/dgcosenza/grafana@sha256:0ad6732fa6be58ef24291b8d2c9dbb9879b732b5c182fba6f98884dff6b70c46` |
+| GitLab mirror | `registry.gitlab.com/dgcosenza/containers/grafana@sha256:0ad6732fa6be58ef24291b8d2c9dbb9879b732b5c182fba6f98884dff6b70c46` |
 | Supply chain | Cosign OIDC signed + SPDX & CycloneDX SBOM attestations + SLSA Build L3 provenance |
-| Security gate (Trivy + Grype on SBOM) | **0 fixable findings of any severity** (0 upstream-unfixed) |
+| Security gate (Trivy + Grype on SBOM) | **0 fixable findings of any severity** (16 upstream-unfixed) |
+
+Currently tracked upstream-unfixed findings (no fix released): `CVE-2025-69720`, `CVE-2026-119373`, `CVE-2026-119374`, `CVE-2026-119379`, `CVE-2026-119586`, `CVE-2026-146838`, `CVE-2026-154739`, `CVE-2026-154740`, `CVE-2026-16742`, `CVE-2026-54369` (+6 more in CI artifacts).
 <!-- versions:end -->
 
 ---
