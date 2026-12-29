@@ -4,6 +4,15 @@ All notable changes to `dgcosenza/grafana` are documented in this file.
 
 Maintained by **Daniel G. Cosenza from FNX Labs**.
 
+## [13.4.1] - 2026-12-29
+
+### Automated Daily Build
+- Verified components: Grafana OSS `13.4.1`, Grafana Commit `fe71560c5b99`, Go `1.27.5`, Base OS `Debian 13.8 (trixie-slim)`.
+- Architectures verified: `linux/amd64, linux/arm64` (native smoke tests + Dive efficiency gate).
+- Upstream status: refreshed base OS, dependencies, and supply-chain attestations.
+- Vulnerability gate: **0 fixable findings of any severity** in Trivy and Grype (SBOM scan) (16 upstream-unfixed).
+- Published multi-arch digest (Docker Hub + GHCR + GitLab): `dgcosenza/grafana@sha256:0cf6b62f323d9eaaf2618dde3e539f96c08438e8ceae39c4bc660f0e41669b19` (Cosign OIDC signed + SPDX/CycloneDX SBOM + SLSA L3 provenance).
+
 ## [13.4.1] - 2026-12-28
 
 ### Automated Daily Build
