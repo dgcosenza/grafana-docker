@@ -4,6 +4,11 @@ All notable changes to `dgcosenza/grafana` are documented in this file.
 
 Maintained by **Daniel G. Cosenza from FNX Labs**.
 
+## [13.4.1] - 2026-12-30
+
+### Security
+- Rebuild the Grafana `13.4.1` backend from the verified upstream source commit with OpenTelemetry-Go modules raised to `1.48.0` and otlplog exporters raised to `0.24.0`, remediating fixable MEDIUM findings `CVE-2026-162186`, `CVE-2026-162188`, and `CVE-2026-162195` without weakening the Trivy/Grype scan gates.
+
 ## [13.4.1] - 2026-12-29
 
 ### Automated Daily Build
