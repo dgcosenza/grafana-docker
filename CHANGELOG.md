@@ -6,6 +6,15 @@ Maintained by **Daniel G. Cosenza from FNX Labs**.
 
 ## [13.4.1] - 2026-12-30
 
+### Automated Daily Build
+- Verified components: Grafana OSS `13.4.1`, Grafana Commit `fe71560c5b99`, Go `1.27.5`, Base OS `Debian 13.8 (trixie-slim)`.
+- Architectures verified: `linux/amd64, linux/arm64` (native smoke tests + Dive efficiency gate).
+- Upstream status: refreshed base OS, dependencies, and supply-chain attestations.
+- Vulnerability gate: **0 fixable findings of any severity** in Trivy and Grype (SBOM scan) (17 upstream-unfixed).
+- Published multi-arch digest (Docker Hub + GHCR + GitLab): `dgcosenza/grafana@sha256:1e1c75ec68b8c9cabfbe135a5e54e424b6d1199ce1d36db14d08782bdebb992a` (Cosign OIDC signed + SPDX/CycloneDX SBOM + SLSA L3 provenance).
+
+## [13.4.1] - 2026-12-30
+
 ### Security
 - Rebuild the Grafana `13.4.1` backend from the verified upstream source commit with OpenTelemetry-Go modules raised to `1.48.0` and otlplog exporters raised to `0.24.0`, remediating fixable MEDIUM findings `CVE-2026-162186`, `CVE-2026-162188`, and `CVE-2026-162195` without weakening the Trivy/Grype scan gates.
 
