@@ -6,19 +6,22 @@ ARG GRAFANA_VERSION=13.4.1
 ARG GRAFANA_COMMIT=fe71560c5b99cec28dd57b2ebd72aae7bdd6212b
 ARG GRAFANA_SHA256_AMD64=b5b19a018c5cd20bb94b6fdbe248a1572a04a51b060e9cf4ee16275ccc8f32ba
 ARG GRAFANA_SHA256_ARM64=74eeb121a4b5a69802a7d497c0e931d3ba2bc79aa01f91f57863c2d500946e16
+ARG GRAFANA_SRC_SHA256=10ea6e01f3cc292e1badb0b1946634cc09460a66796004092c6d1ba22d5a618d
 
 ARG IMAGE_CREATED=""
 ARG IMAGE_REVISION=""
 ARG IMAGE_SOURCE="https://github.com/dgcosenza/grafana-docker"
 
-# ---- Stage 1: verify official Grafana OSS release & build static healthcheck ----
+# ---- Stage 1: verify official Grafana OSS release, rebuild backend with patched OTel, build healthcheck ----
 FROM ${GO_BASE} AS builder
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
 ARG GRAFANA_VERSION
+ARG GRAFANA_COMMIT
 ARG GRAFANA_SHA256_AMD64
 ARG GRAFANA_SHA256_ARM64
+ARG GRAFANA_SRC_SHA256
 ARG TARGETOS=linux
 ARG TARGETARCH
 
@@ -26,6 +29,10 @@ WORKDIR /src/healthcheck
 
 COPY cmd/healthcheck /src/healthcheck
 
+# Official archives still supply conf/, public/, and AGPL notices. The grafana
+# backend is rebuilt from the matching upstream commit so OpenTelemetry-Go
+# modules can be raised to the first fixed releases (otel 1.48.0, otlplog 0.24.0)
+# when the published binary still embeds the vulnerable versions.
 RUN set -eux; \
     case "${TARGETARCH}" in \
         amd64) EXPECTED_SHA="${GRAFANA_SHA256_AMD64}" ;; \
@@ -33,19 +40,70 @@ RUN set -eux; \
         *) echo "Unsupported TARGETARCH: ${TARGETARCH}" >&2; exit 1 ;; \
     esac; \
     test -n "${EXPECTED_SHA}"; \
+    test -n "${GRAFANA_COMMIT}"; \
+    test -n "${GRAFANA_SRC_SHA256}"; \
     TARBALL_URL="https://dl.grafana.com/oss/release/grafana-${GRAFANA_VERSION}.linux-${TARGETARCH}.tar.gz"; \
     curl --retry 4 --retry-delay 5 --retry-all-errors --connect-timeout 15 --max-time 300 \
         -fsSLo /tmp/grafana.tar.gz "${TARBALL_URL}"; \
     echo "${EXPECTED_SHA}  /tmp/grafana.tar.gz" | sha256sum -c -; \
     mkdir -p /tmp/grafana-extract /out/bin /out/notices; \
     tar -xzf /tmp/grafana.tar.gz -C /tmp/grafana-extract --strip-components=1; \
-    install -m 0755 /tmp/grafana-extract/bin/grafana /out/bin/grafana; \
     mv /tmp/grafana-extract/conf /out/conf; \
     mv /tmp/grafana-extract/public /out/public; \
     find /out/public -type f -name '*.map' -delete; \
     install -m 0644 /tmp/grafana-extract/LICENSE /out/notices/LICENSE; \
     install -m 0644 /tmp/grafana-extract/NOTICE.md /out/notices/NOTICE.md; \
     rm -rf /tmp/grafana.tar.gz /tmp/grafana-extract; \
+    SRC_URL="https://github.com/grafana/grafana/archive/${GRAFANA_COMMIT}.tar.gz"; \
+    curl --retry 4 --retry-delay 5 --retry-all-errors --connect-timeout 15 --max-time 300 \
+        -fsSLo /tmp/grafana-src.tar.gz "${SRC_URL}"; \
+    echo "${GRAFANA_SRC_SHA256}  /tmp/grafana-src.tar.gz" | sha256sum -c -; \
+    mkdir -p /src/grafana; \
+    tar -xzf /tmp/grafana-src.tar.gz -C /src/grafana --strip-components=1; \
+    rm -f /tmp/grafana-src.tar.gz; \
+    grep -q '^module github.com/grafana/grafana$' /src/grafana/go.mod
+
+WORKDIR /src/grafana
+
+RUN set -eux; \
+    ver_lt() { dpkg --compare-versions "${1#v}" lt "${2#v}"; }; \
+    bump_mod() { \
+        local mod="$1" min="$2" cur; \
+        cur="$(go list -m -f '{{.Version}}' "${mod}")"; \
+        if ver_lt "${cur}" "${min}"; then \
+            echo "Bumping ${mod} ${cur} -> ${min}"; \
+            go get "${mod}@${min}"; \
+        else \
+            echo "Keeping ${mod} ${cur} (minimum ${min})"; \
+        fi; \
+    }; \
+    GOTOOLCHAIN=local bump_mod go.opentelemetry.io/otel v1.48.0; \
+    GOTOOLCHAIN=local bump_mod go.opentelemetry.io/otel/sdk v1.48.0; \
+    GOTOOLCHAIN=local bump_mod go.opentelemetry.io/otel/sdk/log v1.48.0; \
+    GOTOOLCHAIN=local bump_mod go.opentelemetry.io/otel/sdk/metric v1.48.0; \
+    GOTOOLCHAIN=local bump_mod go.opentelemetry.io/otel/trace v1.48.0; \
+    GOTOOLCHAIN=local bump_mod go.opentelemetry.io/otel/metric v1.48.0; \
+    GOTOOLCHAIN=local bump_mod go.opentelemetry.io/otel/log v1.48.0; \
+    GOTOOLCHAIN=local bump_mod go.opentelemetry.io/otel/exporters/otlp/otlptrace v1.48.0; \
+    GOTOOLCHAIN=local bump_mod go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc v1.48.0; \
+    GOTOOLCHAIN=local bump_mod go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp v1.48.0; \
+    GOTOOLCHAIN=local bump_mod go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetricgrpc v1.48.0; \
+    GOTOOLCHAIN=local bump_mod go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetrichttp v1.48.0; \
+    GOTOOLCHAIN=local bump_mod go.opentelemetry.io/otel/exporters/otlp/otlplog/otlploggrpc v0.24.0; \
+    GOTOOLCHAIN=local bump_mod go.opentelemetry.io/otel/exporters/otlp/otlplog/otlploghttp v0.24.0; \
+    GOTOOLCHAIN=local go mod tidy; \
+    GOTOOLCHAIN=local CGO_ENABLED=0 GOOS="${TARGETOS}" GOARCH="${TARGETARCH}" \
+        go build -buildvcs=false -trimpath \
+        -ldflags="-s -w -X main.version=${GRAFANA_VERSION} -X main.commit=${GRAFANA_COMMIT} -X main.buildBranch=release-${GRAFANA_VERSION}" \
+        -o /out/bin/grafana ./pkg/cmd/grafana; \
+    /out/bin/grafana --version | grep -qF "${GRAFANA_VERSION}"; \
+    GOTOOLCHAIN=local go version -m /out/bin/grafana | grep -F 'go.opentelemetry.io/otel/exporters/otlp/otlplog/otlploggrpc' | grep -Eq 'v0\.(2[4-9]|[3-9][0-9])\.'; \
+    GOTOOLCHAIN=local go version -m /out/bin/grafana | grep -F 'go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetricgrpc' | grep -Eq 'v1\.(4[8-9]|[5-9][0-9])\.'; \
+    rm -rf /src/grafana /go/pkg/mod /root/.cache/go-build
+
+WORKDIR /src/healthcheck
+
+RUN set -eux; \
     GOTOOLCHAIN=local CGO_ENABLED=0 GOOS="${TARGETOS}" GOARCH="${TARGETARCH}" \
         go build -trimpath -ldflags="-s -w" -o /out/grafana-healthcheck .
 

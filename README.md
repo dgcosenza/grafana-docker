@@ -31,7 +31,7 @@
 [![FNX Labs Catalog](https://img.shields.io/badge/catalog-FNX%20Labs-0b1020?logo=githubpages&logoColor=white)](https://dgcosenza.github.io/)
 [![Retention Policy](https://img.shields.io/endpoint?url=https%3A%2F%2Fdgcosenza.github.io%2Fbadges%2Fcatalog%2Fretention.json)](https://dgcosenza.github.io/#retention-policy)
 
-A hardened, multi-arch, rootless **Debian 13 (`trixie-slim`)** container image of [Grafana OSS](https://github.com/grafana/grafana), the open-source observability, metrics visualization, alerting, and dashboarding platform. Built from SHA-256-verified official Grafana OSS release archives, paired with a zero-dependency static Go healthcheck binary, and flattened into a minimal single-layer runtime stage. Maintained by **Daniel G. Cosenza from FNX Labs**.
+A hardened, multi-arch, rootless **Debian 13 (`trixie-slim`)** container image of [Grafana OSS](https://github.com/grafana/grafana), the open-source observability, metrics visualization, alerting, and dashboarding platform. Built from SHA-256-verified official Grafana OSS release archives for runtime assets, with the backend rebuilt from the matching verified upstream source so Go module CVEs can be patched before the next upstream archive ships, paired with a zero-dependency static Go healthcheck binary, and flattened into a minimal single-layer runtime stage. Maintained by **Daniel G. Cosenza from FNX Labs**.
 
 - **Docker Hub:** [`dgcosenza/grafana`](https://hub.docker.com/r/dgcosenza/grafana)
 - **GitHub Container Registry (GHCR):** [`ghcr.io/dgcosenza/grafana`](https://github.com/dgcosenza/grafana-docker/pkgs/container/grafana) (identical signed multi-arch digest)
@@ -45,7 +45,7 @@ A hardened, multi-arch, rootless **Debian 13 (`trixie-slim`)** container image o
 
 `dgcosenza/grafana` packages verified Grafana OSS releases for `linux/amd64` and `linux/arm64` with strict runtime and supply-chain hardening:
 
-- **Verified upstream binaries:** Downloads official Grafana OSS release archives and verifies per-architecture SHA-256 checksums before extraction.
+- **Verified upstream binaries:** Downloads official Grafana OSS release archives and verifies per-architecture SHA-256 checksums before extraction. Rebuilds the `grafana` backend from the matching SHA-256-verified upstream source commit, raising OpenTelemetry-Go modules to the first fixed releases (`go.opentelemetry.io/otel*` `1.48.0`, `otlplog` `0.24.0`) when the published archive still embeds the vulnerable versions.
 - **Slim, zero-CVE layout:** Follows Grafana's slim runtime layout (omitting stale pre-bundled plugin binaries and unreferenced `*.map` browser sourcemaps) so Trivy and Grype pass with **0 fixable CVEs** across all severities. Install only the external plugins you need via `GF_PLUGINS_PREINSTALL` or `grafana cli plugins install` into `/var/lib/grafana/plugins`.
 - **Rootless & read-only rootfs ready:** Runs strictly as `USER 10001:10001` (`grafana`) with `WORKDIR /usr/share/grafana`, verified under `--read-only --cap-drop ALL --security-opt no-new-privileges:true` with writable `/var/lib/grafana`, `/var/log/grafana`, and `/tmp`.
 - **Minimal runtime surface:** Excludes `curl`, package caches, and build tools from the final image; ships only updated Debian 13 `ca-certificates`, `tzdata`, upstream AGPL-3.0 notices, a hardened entrypoint supporting `GF_*__FILE` secret expansion, and a tiny static Go healthcheck binary (`/usr/local/bin/grafana-healthcheck`) with `100%` Dive efficiency.

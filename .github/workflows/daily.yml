@@ -115,6 +115,7 @@ jobs:
       upstream_commit: ${{ steps.resolve.outputs.upstream_commit }}
       sha256_amd64: ${{ steps.resolve.outputs.sha256_amd64 }}
       sha256_arm64: ${{ steps.resolve.outputs.sha256_arm64 }}
+      src_sha256: ${{ steps.resolve.outputs.src_sha256 }}
       go_base: ${{ steps.resolve.outputs.go_base }}
       go_version: ${{ steps.resolve.outputs.go_version }}
       debian_base: ${{ steps.resolve.outputs.debian_base }}
@@ -161,6 +162,9 @@ jobs:
           [[ "$SHA256_AMD64" =~ ^[0-9a-f]{64}$ ]] || { echo "ERROR: Invalid amd64 SHA-256 for Grafana ${VER}: ${SHA256_AMD64}" >&2; exit 1; }
           [[ "$SHA256_ARM64" =~ ^[0-9a-f]{64}$ ]] || { echo "ERROR: Invalid arm64 SHA-256 for Grafana ${VER}: ${SHA256_ARM64}" >&2; exit 1; }
 
+          SRC_SHA256="$(curl --retry 4 --retry-delay 5 --retry-all-errors --connect-timeout 15 --max-time 300 -fsSL "https://github.com/grafana/grafana/archive/${UPSTREAM_COMMIT}.tar.gz" | sha256sum | awk '{print $1}')"
+          [[ "$SRC_SHA256" =~ ^[0-9a-f]{64}$ ]] || { echo "ERROR: Invalid source SHA-256 for Grafana commit ${UPSTREAM_COMMIT}: ${SRC_SHA256}" >&2; exit 1; }
+
           BASE_DIGEST="$(curl --retry 4 --retry-delay 5 --retry-all-errors --connect-timeout 15 --max-time 120 -fsSL 'https://hub.docker.com/v2/repositories/library/debian/tags/trixie-slim' | jq -r '.digest // empty')"
           DEBIAN_BASE="debian:trixie-slim"
           [ -n "$BASE_DIGEST" ] && DEBIAN_BASE="${DEBIAN_BASE}@${BASE_DIGEST}"
@@ -190,6 +194,7 @@ jobs:
             echo "upstream_commit=${UPSTREAM_COMMIT}"
             echo "sha256_amd64=${SHA256_AMD64}"
             echo "sha256_arm64=${SHA256_ARM64}"
+            echo "src_sha256=${SRC_SHA256}"
             echo "go_base=${GO_BASE}"
             echo "go_version=${GO_VER}"
             echo "debian_base=${DEBIAN_BASE}"
@@ -211,7 +216,7 @@ jobs:
     name: Build, smoke, Dive, SBOM & scan (${{ matrix.arch }})
     needs: resolve
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 60
+    timeout-minutes: 90
     permissions:
       contents: read
       packages: write
@@ -261,6 +266,7 @@ jobs:
             GRAFANA_COMMIT=${{ needs.resolve.outputs.upstream_commit }}
             GRAFANA_SHA256_AMD64=${{ needs.resolve.outputs.sha256_amd64 }}
             GRAFANA_SHA256_ARM64=${{ needs.resolve.outputs.sha256_arm64 }}
+            GRAFANA_SRC_SHA256=${{ needs.resolve.outputs.src_sha256 }}
             IMAGE_CREATED=${{ needs.resolve.outputs.created }}
             IMAGE_REVISION=${{ github.sha }}
             IMAGE_SOURCE=https://github.com/${{ github.repository }}
@@ -450,6 +456,7 @@ jobs:
             GRAFANA_COMMIT=${{ needs.resolve.outputs.upstream_commit }}
             GRAFANA_SHA256_AMD64=${{ needs.resolve.outputs.sha256_amd64 }}
             GRAFANA_SHA256_ARM64=${{ needs.resolve.outputs.sha256_arm64 }}
+            GRAFANA_SRC_SHA256=${{ needs.resolve.outputs.src_sha256 }}
             IMAGE_CREATED=${{ needs.resolve.outputs.created }}
             IMAGE_REVISION=${{ github.sha }}
             IMAGE_SOURCE=https://github.com/${{ github.repository }}

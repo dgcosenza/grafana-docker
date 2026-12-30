@@ -4,7 +4,7 @@ Maintainer: Daniel G. Cosenza from FNX Labs.
 
 ## Supported versions
 
-Only the `latest`, current `<major>`, and newest `<version>` tags are supported. The image is rebuilt daily from `debian:trixie-slim` with a full `apt-get upgrade`, the latest stable Go toolchain on Debian 13 (for the static healthcheck binary), and the latest stable release of `grafana/grafana` verified via official SHA-256 checksums.
+Only the `latest`, current `<major>`, and newest `<version>` tags are supported. The image is rebuilt daily from `debian:trixie-slim` with a full `apt-get upgrade`, the latest stable Go toolchain on Debian 13 (for the Grafana backend rebuild and the static healthcheck binary), and the latest stable release of `grafana/grafana` verified via official SHA-256 checksums. When a published Grafana archive still embeds fixable Go module CVEs, the backend is rebuilt from the matching verified upstream source with the patched module versions.
 
 ## Reporting a vulnerability
 
