@@ -68,13 +68,13 @@ WORKDIR /src/grafana
 RUN set -eux; \
     ver_lt() { dpkg --compare-versions "${1#v}" lt "${2#v}"; }; \
     bump_mod() { \
-        local mod="$1" min="$2" cur; \
-        cur="$(go list -m -f '{{.Version}}' "${mod}")"; \
-        if ver_lt "${cur}" "${min}"; then \
-            echo "Bumping ${mod} ${cur} -> ${min}"; \
-            go get "${mod}@${min}"; \
+        bump_mod_name="$1"; bump_mod_min="$2"; \
+        bump_mod_cur="$(go list -m -f '{{.Version}}' "${bump_mod_name}")"; \
+        if ver_lt "${bump_mod_cur}" "${bump_mod_min}"; then \
+            echo "Bumping ${bump_mod_name} ${bump_mod_cur} -> ${bump_mod_min}"; \
+            go get "${bump_mod_name}@${bump_mod_min}"; \
         else \
-            echo "Keeping ${mod} ${cur} (minimum ${min})"; \
+            echo "Keeping ${bump_mod_name} ${bump_mod_cur} (minimum ${bump_mod_min})"; \
         fi; \
     }; \
     GOTOOLCHAIN=local bump_mod go.opentelemetry.io/otel v1.48.0; \
