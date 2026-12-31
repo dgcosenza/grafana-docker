@@ -64,10 +64,10 @@ A hardened, multi-arch, rootless **Debian 13 (`trixie-slim`)** container image o
 | Base OS | `Debian 13.8 (trixie-slim)` |
 | Architectures | `linux/amd64, linux/arm64` |
 | Compressed size (per arch) | `amd64: 188.0 MB, arm64: 177.8 MB` |
-| Last verified build (UTC) | `2026-12-30` |
-| Published multi-arch digest | `dgcosenza/grafana@sha256:1e1c75ec68b8c9cabfbe135a5e54e424b6d1199ce1d36db14d08782bdebb992a` |
-| GHCR mirror | `ghcr.io/dgcosenza/grafana@sha256:1e1c75ec68b8c9cabfbe135a5e54e424b6d1199ce1d36db14d08782bdebb992a` |
-| GitLab mirror | `registry.gitlab.com/dgcosenza/containers/grafana@sha256:1e1c75ec68b8c9cabfbe135a5e54e424b6d1199ce1d36db14d08782bdebb992a` |
+| Last verified build (UTC) | `2026-12-31` |
+| Published multi-arch digest | `dgcosenza/grafana@sha256:76079190b574a6119404490774cd82e4f1927b18417be88953d375c5435d98d5` |
+| GHCR mirror | `ghcr.io/dgcosenza/grafana@sha256:76079190b574a6119404490774cd82e4f1927b18417be88953d375c5435d98d5` |
+| GitLab mirror | `registry.gitlab.com/dgcosenza/containers/grafana@sha256:76079190b574a6119404490774cd82e4f1927b18417be88953d375c5435d98d5` |
 | Supply chain | Cosign OIDC signed + SPDX & CycloneDX SBOM attestations + SLSA Build L3 provenance |
 | Security gate (Trivy + Grype on SBOM) | **0 fixable findings of any severity** (17 upstream-unfixed) |
 
