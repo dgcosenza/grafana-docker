@@ -31,6 +31,8 @@
 [![FNX Labs Catalog](https://img.shields.io/badge/catalog-FNX%20Labs-0b1020?logo=githubpages&logoColor=white)](https://dgcosenza.github.io/)
 [![Retention Policy](https://img.shields.io/endpoint?url=https%3A%2F%2Fdgcosenza.github.io%2Fbadges%2Fcatalog%2Fretention.json)](https://dgcosenza.github.io/#retention-policy)
 
+> **What it is for (Observability & Alerts):** Open-source observability and visualization platform for building live dashboards, alerts, and queries across Prometheus, Loki, SQL databases, and cloud metrics.
+
 A hardened, multi-arch, rootless **Debian 13 (`trixie-slim`)** container image of [Grafana OSS](https://github.com/grafana/grafana), the open-source observability, metrics visualization, alerting, and dashboarding platform. Built from SHA-256-verified official Grafana OSS release archives for runtime assets, with the backend rebuilt from the matching verified upstream source so Go module CVEs can be patched before the next upstream archive ships, paired with a zero-dependency static Go healthcheck binary, and flattened into a minimal single-layer runtime stage. Maintained by **Daniel G. Cosenza from FNX Labs**.
 
 - **Docker Hub:** [`dgcosenza/grafana`](https://hub.docker.com/r/dgcosenza/grafana)
